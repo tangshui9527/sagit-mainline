@@ -201,13 +201,10 @@
 	disp_vddts_vreg: disp-vddts-regulator {
 		compatible = "regulator-fixed";
 		regulator-name = "disp-vddts-regulator";
-		/* Panel + touch I/O rail, enabled by driving GPIO50 high. Keep it
-		 * on: the panel driver does not request it, and the touch driver
-		 * only probes much later (from the rootfs). */
+		/* Panel + touch I/O rail, driven on demand by touchscreen/panel
+		 * when attached; stays disabled when running headless. */
 		gpio = <&tlmm 50 GPIO_ACTIVE_HIGH>;
 		enable-active-high;
-		regulator-always-on;
-		regulator-boot-on;
 	};
 
 	div1_mclk: divclk1 {
@@ -919,9 +916,10 @@
 };
 
 &pmi8998_wled {
-	status = "disabled";
+	status = "okay";
 
-	default-brightness = <800>;
+	/* Keep WLED off at probe when headless so bootloader boost is shut down. */
+	default-brightness = <0>;
 	qcom,switching-freq = <800>;
 	qcom,ovp-millivolt = <29600>;
 	qcom,current-boost-limit = <970>;
@@ -938,7 +936,7 @@
 
 &pmi8998_lsid1 {
 	labibb {
-		status = "disabled";
+		status = "okay";
 	};
 };
 
