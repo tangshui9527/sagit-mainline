@@ -946,7 +946,8 @@
 	regulator-min-microamp = <800000>;
 	regulator-max-microamp = <800000>;
 	regulator-enable-ramp-delay = <200>;
-	regulator-over-current-protection;
+	/* Omit regulator-over-current-protection when headless: when disabled,
+	 * VREG_OK=0 keeps the level-triggered OCP IRQ asserted continuously. */
 	regulator-pull-down;
 	regulator-ramp-delay = <1>;
 	regulator-settling-time-up-us = <600>;
@@ -962,7 +963,7 @@
 	regulator-min-microamp = <200000>;
 	regulator-max-microamp = <200000>;
 	regulator-enable-ramp-delay = <500>;
-	regulator-over-current-protection;
+	/* Omit regulator-over-current-protection when headless (see &ibb). */
 	regulator-pull-down;
 	regulator-ramp-delay = <1>;
 	regulator-settling-time-up-us = <50000>;
