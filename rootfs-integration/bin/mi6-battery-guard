@@ -6,21 +6,28 @@
 STOP_THRESHOLD=${STOP_THRESHOLD:-80}
 START_THRESHOLD=${START_THRESHOLD:-70}
 
-# Autodetect battery and charger paths
-BATTERY="/sys/class/power_supply/qcom-battery"
-[ ! -d "$BATTERY" ] && BATTERY="/sys/class/power_supply/battery"
+detect_nodes() {
+    BATTERY="/sys/class/power_supply/qcom-battery"
+    [ ! -d "$BATTERY" ] && BATTERY="/sys/class/power_supply/battery"
 
-CHARGER="/sys/class/power_supply/pmi8998-charger"
-[ ! -d "$CHARGER" ] && CHARGER="/sys/class/power_supply/pmi8998_charger"
+    CHARGER="/sys/class/power_supply/pmi8998-charger"
+    [ ! -d "$CHARGER" ] && CHARGER="/sys/class/power_supply/pmi8998_charger"
 
-# Ensure standard /sys/class/power_supply/battery symlink for userspace tools
-if [ -d "/sys/class/power_supply/qcom-battery" ] && [ ! -e "/sys/class/power_supply/battery" ]; then
-    ln -sf qcom-battery /sys/class/power_supply/battery 2>/dev/null || true
-fi
+    # Ensure standard /sys/class/power_supply/battery symlink for userspace tools
+    if [ -d "/sys/class/power_supply/qcom-battery" ] && [ ! -e "/sys/class/power_supply/battery" ]; then
+        ln -sf qcom-battery /sys/class/power_supply/battery 2>/dev/null || true
+    fi
+}
+
+detect_nodes
 
 logger -t mi6-battery-guard "Daemon started (Battery: $BATTERY, Charger: $CHARGER, Stop: ${STOP_THRESHOLD}%, Resume: ${START_THRESHOLD}%)"
 
 while true; do
+    if [ ! -f "$BATTERY/capacity" ] || [ ! -w "$CHARGER/charge_behaviour" ]; then
+        detect_nodes
+    fi
+
     if [ -f "$BATTERY/capacity" ] && [ -d "$CHARGER" ]; then
         CAP=$(cat "$BATTERY/capacity" 2>/dev/null || echo 0)
         VOLT=$(cat "$BATTERY/voltage_now" 2>/dev/null || echo 0)
@@ -29,10 +36,11 @@ while true; do
 
         if [ -w "$CHARGER/charge_behaviour" ]; then
             BEHAV=$(cat "$CHARGER/charge_behaviour" 2>/dev/null || echo "")
+            CHG_STAT=$(cat "$CHARGER/status" 2>/dev/null || echo "")
             if [ "$CAP" -ge "$STOP_THRESHOLD" ]; then
-                if ! echo "$BEHAV" | grep -q '\[inhibit-charge\]'; then
+                if ! echo "$BEHAV" | grep -q '\[inhibit-charge\]' || [ "$CHG_STAT" = "Charging" ]; then
                     echo inhibit-charge > "$CHARGER/charge_behaviour" 2>/dev/null || true
-                    logger -t mi6-battery-guard "[BYPASS] Battery at ${CAP}% >= ${STOP_THRESHOLD}%. Entered bypass charging (inhibit-charge). (V=${VOLT}uV, I=${CURR}uA, T=${TEMP}mC)"
+                    logger -t mi6-battery-guard "[BYPASS] Battery at ${CAP}% >= ${STOP_THRESHOLD}% (chg_status=${CHG_STAT:-?}). Enforced bypass charging (inhibit-charge). (V=${VOLT}uV, I=${CURR}uA, T=${TEMP}mC)"
                 fi
             elif [ "$CAP" -le "$START_THRESHOLD" ]; then
                 if echo "$BEHAV" | grep -q '\[inhibit-charge\]'; then
@@ -42,5 +50,5 @@ while true; do
             fi
         fi
     fi
-    sleep 30
+    sleep 10
 done
