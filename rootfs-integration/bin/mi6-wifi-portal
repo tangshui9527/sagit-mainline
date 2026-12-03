@@ -11,7 +11,7 @@ import sys
 import uuid
 import re
 
-PORT = 8088
+PORT = 8089
 
 
 def get_clamped_mac():
