@@ -1,5 +1,5 @@
 diff --git a/drivers/power/supply/qcom_smbx.c b/drivers/power/supply/qcom_smbx.c
-index bd0a7fd..11f07ed 100644
+index bd0a7fd..d247ea3 100644
 --- a/drivers/power/supply/qcom_smbx.c
 +++ b/drivers/power/supply/qcom_smbx.c
 @@ -101,6 +101,9 @@
@@ -20,7 +20,21 @@ index bd0a7fd..11f07ed 100644
  	/*
  	 * Use VBAT to determine the recharge threshold when battery is full
  	 * rather than the state of charge.
-@@ -1179,12 +1183,64 @@ skip_float_voltage:
+@@ -1039,6 +1043,13 @@ static int smb_init_irq(struct smb_chip *chip, int *irq, const char *name,
+ 	return 0;
+ }
+ 
++static void smb_disable_otg_vbus(void *data)
++{
++	struct smb_chip *chip = data;
++
++	regmap_update_bits(chip->regmap, chip->base + CMD_OTG, OTG_EN_BIT, 0);
++}
++
+ static int smb_probe(struct platform_device *pdev)
+ {
+ 	struct power_supply_config supply_config = {};
+@@ -1179,12 +1190,57 @@ skip_float_voltage:
  
  	platform_set_drvdata(pdev, chip);
  
@@ -74,13 +88,6 @@ index bd0a7fd..11f07ed 100644
 +	NULL,
 +};
 +ATTRIBUTE_GROUPS(smb);
-+
-+static void smb_disable_otg_vbus(void *data)
-+{
-+	struct smb_chip *chip = data;
-+
-+	regmap_update_bits(chip->regmap, chip->base + CMD_OTG, OTG_EN_BIT, 0);
-+}
 +
  static const struct of_device_id smb_match_id_table[] = {
  	{ .compatible = "qcom,pmi8998-charger", .data = "pmi8998" },
