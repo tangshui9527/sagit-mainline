@@ -833,8 +833,10 @@
 	/* Fastest mode for USB 2 */
 	maximum-speed = "high-speed";
 
-	/* Force to peripheral until we can switch modes */
-	dr_mode = "peripheral";
+	/* Support runtime Host/Gadget switching via /sys/class/usb_role/ */
+	dr_mode = "otg";
+	usb-role-switch;
+	role-switch-default-mode = "peripheral";
 };
 
 &wifi {
