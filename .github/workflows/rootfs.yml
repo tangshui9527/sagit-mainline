@@ -148,7 +148,7 @@ jobs:
               sudo chmod 755 "rootfs/usr/local/sbin/$f"
             fi
           done
-          for f in mi6-battery-guard mi6-init-bt.sh mi6-wifi-manager mi6-wifi-portal reboot-fastboot reboot-recovery; do
+          for f in mi6-battery-guard mi6-init-bt.sh mi6-vibrate mi6-wifi-manager mi6-wifi-portal reboot-fastboot reboot-recovery; do
             if [ -f "rootfs-integration/bin/$f" ]; then
               sudo cp "rootfs-integration/bin/$f" rootfs/usr/local/bin/
               sudo chmod 755 "rootfs/usr/local/bin/$f"
