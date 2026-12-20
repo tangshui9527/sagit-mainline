@@ -1514,3 +1514,15 @@
 		};
 	};
 };
+
+/*
+ * PM8998 RTC: allow the OS to write the time registers.
+ * Since v6.10-ish the mainline rtc-pm8xxx driver refuses set_time()
+ * (returns -ENODEV) unless the node carries "allow-set-time" and no
+ * nvmem offset cell is present; without it the RTC stays stuck at its
+ * power-on counter (1970-02-xx) and every boot relies on NTP to step
+ * the clock by decades.
+ */
+&{/soc@0/spmi@800f000/pmic@0/rtc@6000} {
+	allow-set-time;
+};
