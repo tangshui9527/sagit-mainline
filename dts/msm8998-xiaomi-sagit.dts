@@ -940,6 +940,18 @@
 	labibb {
 		status = "okay";
 	};
+
+	pmi8998_haptics: haptics@c000 {
+		compatible = "qcom,pmi8998-haptics", "qcom,spmi-haptics";
+		reg = <0xc000>;
+		interrupts = <0x3 0xc0 0x0 IRQ_TYPE_EDGE_BOTH>,
+			     <0x3 0xc0 0x1 IRQ_TYPE_EDGE_BOTH>;
+		interrupt-names = "short", "play";
+		qcom,wave-play-rate-us = <5000>;
+		/* vibrate twice at probe so you can tell the phone is on */
+		qcom,vibrate-on-probe;
+		status = "okay";
+	};
 };
 
 &ibb {
