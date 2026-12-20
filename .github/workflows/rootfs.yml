@@ -232,6 +232,17 @@ jobs:
             sudo mkdir -p rootfs/etc/systemd/system/rmtfs.service.d
             sudo cp -r rootfs-integration/systemd/rmtfs.service.d/* rootfs/etc/systemd/system/rmtfs.service.d/
           fi
+          # early-boot ordering: rmtfs -> modem -> wlan firmware -> NetworkManager
+          if [ -f rootfs-integration/systemd/set-regdomain.service ]; then
+            sudo cp rootfs-integration/systemd/set-regdomain.service rootfs/etc/systemd/system/
+            sudo ln -sf /etc/systemd/system/set-regdomain.service rootfs/etc/systemd/system/multi-user.target.wants/set-regdomain.service
+          fi
+          for d in remoteproc-mss.service.d dbus.service.d wpa_supplicant.service.d NetworkManager.service.d set-regdomain.service.d; do
+            if [ -d "rootfs-integration/systemd/$d" ]; then
+              sudo mkdir -p "rootfs/etc/systemd/system/$d"
+              sudo cp -r "rootfs-integration/systemd/$d"/* "rootfs/etc/systemd/system/$d/"
+            fi
+          done
           sudo ln -sf /etc/systemd/system/mi6-usb-gadget.service  rootfs/etc/systemd/system/multi-user.target.wants/mi6-usb-gadget.service
           sudo ln -sf /etc/systemd/system/mi6-grow-rootfs.service rootfs/etc/systemd/system/multi-user.target.wants/mi6-grow-rootfs.service
           sudo ln -sf /lib/systemd/system/ssh.service             rootfs/etc/systemd/system/multi-user.target.wants/ssh.service

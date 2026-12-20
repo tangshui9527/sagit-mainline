@@ -1,0 +1,12 @@
+[Unit]
+Description=Set Wireless Regulatory Domain to CN
+Before=network-pre.target NetworkManager.service
+Wants=network-pre.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/sbin/iw reg set CN
+RemainAfterExit=yes
+
+[Install]
+WantedBy=multi-user.target
