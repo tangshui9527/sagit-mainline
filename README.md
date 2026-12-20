@@ -43,6 +43,8 @@
 
 ### 3. Wi-Fi 高负载防崩溃补丁（`ath10k_snoc`）
 - 在持续高速下载或高并发网络下，原厂固件在解包 AMSDU 时会导致 Hexagon DSP 发生看门狗复位。本项目集成了 `0001-ath10k-persist-split-amsdu.patch`，强制将 A-MSDU 分割转交内核处理，彻底根治基带崩溃。
+- **吞吐调优**：`ath10k_snoc` 默认 5GHz 发射功率仅 18 dBm，由 NetworkManager dispatcher 脚本（`dispatcher.d/90-mi6-wifi-txpower`）在连上 `wlan0` 后固定为 23 dBm（实测上行 iperf3 提升约 25~30%，再高反而变差）；`sysctl.d/99-wifi-stability.conf` 同步放宽 TCP 收发缓冲。
+- **已知问题（断线重连/换 SSID）**：运行中重新关联时固件可能在 `install key` 阶段异常（`PDM: service '' crash: EX:wlan_process ... PC=b00b9058` → `-108` 刷屏，wpa_supplicant 报 `failed to start hw scan: -108`），此时仅重载驱动模块即可恢复而无需整机重启：`systemctl stop NetworkManager wpa_supplicant && modprobe -r ath10k_snoc ath10k_core && modprobe ath10k_snoc && systemctl start wpa_supplicant NetworkManager`。另外不要在用机期间手动 `nmcli connection up` 切换 2.4G/5G 配置，会触发该固件崩溃并导致 `mi6-wifi-manager` 判定断网切入 rescue 模式。
 
 ### 4. 无网络自动回落热点配网（Fallback AP & Captive Portal）
 - **Reboot-to-AP 架构**：高通 WCN3990 (`ath10k_snoc`) 驱动在运行时动态切换 STA/AP 模式易触发 QMI `-108` 固件异常，因此采用 `mi6-wifi-manager` 状态机在 `normal`（正常联网）与 `rescue`（独立 `hostapd` 应急热点）间通过安全重启切换。

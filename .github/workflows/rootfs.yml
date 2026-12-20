@@ -64,17 +64,23 @@ jobs:
           sudo mkdir -p rootfs/etc/NetworkManager/system-connections rootfs/etc/NetworkManager/conf.d
           sudo cp rootfs-integration/NetworkManager/mi6-usb.nmconnection rootfs/etc/NetworkManager/system-connections/
           sudo chmod 600 rootfs/etc/NetworkManager/system-connections/mi6-usb.nmconnection
-          sudo cp rootfs-integration/NetworkManager/99-mi6-ncm-mac.conf rootfs/etc/NetworkManager/conf.d/ || true
-          if [ -f rootfs-integration/NetworkManager/00-mac-clamping.conf ]; then
-            sudo cp rootfs-integration/NetworkManager/00-mac-clamping.conf rootfs/etc/NetworkManager/conf.d/
-          fi
-          if [ -f rootfs-integration/NetworkManager/disable-powersave.conf ]; then
-            sudo cp rootfs-integration/NetworkManager/disable-powersave.conf rootfs/etc/NetworkManager/conf.d/
+          # single consolidated Wi-Fi config (powersave off, no scan MAC randomization)
+          sudo cp rootfs-integration/NetworkManager/00-mi6-wifi.conf rootfs/etc/NetworkManager/conf.d/
+          # pin TX power to 23 dBm once connected (NM dispatcher)
+          if [ -d rootfs-integration/NetworkManager/dispatcher.d ]; then
+            sudo mkdir -p rootfs/etc/NetworkManager/dispatcher.d
+            sudo cp -r rootfs-integration/NetworkManager/dispatcher.d/* rootfs/etc/NetworkManager/dispatcher.d/
+            sudo chmod 755 rootfs/etc/NetworkManager/dispatcher.d/*
           fi
           # modprobe, modules-load.d, tmpfiles, udev rules, and fast reboot limits
           sudo mkdir -p rootfs/etc/modprobe.d rootfs/etc/modules-load.d rootfs/etc/tmpfiles.d rootfs/etc/udev/rules.d rootfs/etc/systemd/system.conf.d
           if [ -d rootfs-integration/udev/rules.d ]; then
             sudo cp -r rootfs-integration/udev/rules.d/* rootfs/etc/udev/rules.d/
+          fi
+          # systemd-networkd link: pin wlan0 factory MAC before NM/wpa_supplicant start
+          if [ -d rootfs-integration/systemd/network ]; then
+            sudo mkdir -p rootfs/etc/systemd/network
+            sudo cp -r rootfs-integration/systemd/network/* rootfs/etc/systemd/network/
           fi
           if [ -d rootfs-integration/modules-load.d ]; then
             sudo cp -r rootfs-integration/modules-load.d/* rootfs/etc/modules-load.d/
