@@ -124,6 +124,8 @@ fastboot reboot
   ```bash
   ssh root@172.16.42.1
   # 初始默认密码: toor (建议首次登录后通过 passwd 修改)
+  # 注: SSH 默认禁用密码登录 (sshd_config.d/00-hardening.conf, 仅允许 authorized_keys 密钥)，
+  #     默认密码只对本地 tty / 串口控制台有效。
   ```
 - **Wi-Fi 局域网 SSH**：
   如配置了本地 Wi-Fi，设备将自动联网，使用局域网分配的 IP 登录：

@@ -132,6 +132,9 @@ jobs:
           if [ -f rootfs-integration/ssh/10-interactive-fast.conf ]; then
             sudo cp rootfs-integration/ssh/10-interactive-fast.conf rootfs/etc/ssh/sshd_config.d/
           fi
+          if [ -f rootfs-integration/ssh/00-hardening.conf ]; then
+            sudo cp rootfs-integration/ssh/00-hardening.conf rootfs/etc/ssh/sshd_config.d/
+          fi
           if [ -f rootfs-integration/systemd/journald-size-limit.conf ]; then
             sudo cp rootfs-integration/systemd/journald-size-limit.conf rootfs/etc/systemd/journald.conf.d/
           fi
