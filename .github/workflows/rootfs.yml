@@ -237,7 +237,10 @@ jobs:
             sudo cp rootfs-integration/systemd/set-regdomain.service rootfs/etc/systemd/system/
             sudo ln -sf /etc/systemd/system/set-regdomain.service rootfs/etc/systemd/system/multi-user.target.wants/set-regdomain.service
           fi
-          for d in remoteproc-mss.service.d dbus.service.d wpa_supplicant.service.d NetworkManager.service.d set-regdomain.service.d; do
+          if [ -f rootfs-integration/systemd/NetworkManager.service ]; then
+            sudo cp rootfs-integration/systemd/NetworkManager.service rootfs/etc/systemd/system/
+          fi
+          for d in remoteproc-mss.service.d dbus.service.d wpa_supplicant.service.d NetworkManager.service.d set-regdomain.service.d qrtr-ns.service.d pd-mapper.service.d tqftpserv.service.d diag-router.service.d; do
             if [ -d "rootfs-integration/systemd/$d" ]; then
               sudo mkdir -p "rootfs/etc/systemd/system/$d"
               sudo cp -r "rootfs-integration/systemd/$d"/* "rootfs/etc/systemd/system/$d/"
